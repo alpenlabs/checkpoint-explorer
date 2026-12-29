@@ -1,21 +1,19 @@
 mod services;
 mod utils;
-// mod cors;
 
-use axum::{routing::get, Router};
+use axum::{http::Method, routing::get, Router};
 use clap::Parser;
 use database::connection::DatabaseWrapper;
 use dotenvy::dotenv;
 use fullnode_client::fetcher::StrataFetcher;
 use migration::{Migrator, MigratorTrait};
 use model::checkpoint::L2BlockFetchTarget;
-use reqwest::Method;
 use services::{
     block_service::run_block_fetcher,
     checkpoint_service::{start_checkpoint_fetcher, start_checkpoint_status_updater_task},
 };
-use std::sync::Arc;
-use tokio::sync::watch;
+use std::{net::Ipv4Addr, sync::Arc};
+use tokio::{net::TcpListener, sync::watch};
 use tracing::{error, info};
 use tracing_subscriber::FmtSubscriber;
 use utils::config::Config;
@@ -23,7 +21,7 @@ use utils::config::Config;
 use tower_http::cors::{Any, CorsLayer};
 
 #[tokio::main]
-async fn main() {
+async fn main() -> std::io::Result<()> {
     dotenv().ok();
     let config = Config::parse();
 
@@ -90,9 +88,9 @@ async fn main() {
         .with_state(database.clone());
 
     // Start the server
-    let addr = format!("0.0.0.0:{}", config.server_port).parse().unwrap();
-    info!(%addr, "Server started");
-    let server = axum::Server::bind(&addr).serve(app.layer(cors).into_make_service());
+    let listener = TcpListener::bind((Ipv4Addr::UNSPECIFIED, config.server_port)).await?;
+    info!(addr = %listener.local_addr()?, "Server started");
+    let server = axum::serve(listener, app.layer(cors));
 
     // TODO: ideally use a service framework for lifecycle management in a follow up pr
     tokio::select! {
