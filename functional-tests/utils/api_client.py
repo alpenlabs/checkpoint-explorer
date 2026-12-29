@@ -7,6 +7,13 @@ class ExplorerApiClient:
     def __init__(self, base_url: str):
         self.base_url = base_url.rstrip("/")
 
+    def preflight_checkpoints(self, origin: str) -> requests.Response:
+        return requests.options(
+            f"{self.base_url}/api/checkpoints",
+            headers={"Origin": origin, "Access-Control-Request-Method": "GET"},
+            timeout=10,
+        )
+
     def get_checkpoints(self, page: int = 1, page_size: int = 10) -> dict:
         resp = requests.get(
             f"{self.base_url}/api/checkpoints",
