@@ -15,7 +15,8 @@ const CheckpointDetails = () => {
   );
   const [totalPages, setTotalPages] = useState(0);
   const [firstPage, setFirstPage] = useState(0);
-  const { apiBaseUrl, bitcoinExplorerBaseUrl } = useConfig();
+  const { apiBaseUrl, bitcoinNetworkName, bitcoinExplorerBaseUrl } =
+    useConfig();
 
   useEffect(() => {
     // TODO(STR-3793): Reuse the shared typed checkpoint API helper here instead of duplicating fetch/parsing.
@@ -69,7 +70,9 @@ const CheckpointDetails = () => {
           </span>
         </div>
         <div className={styles.checkpointRow}>
-          <span className={styles.checkpointLabel}>Signet start block:</span>
+          <span className={styles.checkpointLabel}>
+            {bitcoinNetworkName} start block:
+          </span>
           <span className={styles.checkpointValue}>
             <a
               href={`${bitcoinExplorerBaseUrl}/block/${checkpoint.l1_range[0]}`}
@@ -81,7 +84,9 @@ const CheckpointDetails = () => {
           </span>
         </div>
         <div className={styles.checkpointRow}>
-          <span className={styles.checkpointLabel}>Signet end block:</span>
+          <span className={styles.checkpointLabel}>
+            {bitcoinNetworkName} end block:
+          </span>
           <span className={styles.checkpointValue}>
             <a
               href={`${bitcoinExplorerBaseUrl}/block/${checkpoint.l1_range[1]}`}
