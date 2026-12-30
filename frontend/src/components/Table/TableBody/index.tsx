@@ -16,7 +16,12 @@ const TableBody: React.FC = () => {
   // Get `p` from URL and ensure it's a valid number
   const pageFromUrl = Number(searchParams.get("p")) || 1;
   const currentPage = pageFromUrl;
-  const { apiBaseUrl, bitcoinExplorerBaseUrl, refreshIntervalS } = useConfig();
+  const {
+    apiBaseUrl,
+    bitcoinNetworkName,
+    bitcoinExplorerBaseUrl,
+    refreshIntervalS,
+  } = useConfig();
 
   /**
    * - Ensures data reloads when the user changes pages.
@@ -64,8 +69,12 @@ const TableBody: React.FC = () => {
               <th className={styles.tableHeader}>Checkpoint index</th>
               <th className={styles.tableHeader}>Checkpoint TXID</th>
               <th className={styles.tableHeader}>Status</th>
-              <th className={styles.tableHeader}>Signet start block</th>
-              <th className={styles.tableHeader}>Signet end block</th>
+              <th className={styles.tableHeader}>
+                {bitcoinNetworkName} start block
+              </th>
+              <th className={styles.tableHeader}>
+                {bitcoinNetworkName} end block
+              </th>
               <th className={styles.tableHeader}>Strata start block</th>
               <th className={styles.tableHeader}>Strata end block</th>
             </tr>

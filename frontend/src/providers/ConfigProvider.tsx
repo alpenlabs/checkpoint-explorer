@@ -4,6 +4,7 @@ export interface AppConfig {
   apiBaseUrl: string;
   alpenExplorerBaseUrl: string;
   bitcoinExplorerBaseUrl: string;
+  bitcoinNetworkName: string;
   refreshIntervalS: number;
   environment: string;
 }
@@ -22,7 +23,12 @@ export const ConfigProvider: React.FC<{ children: React.ReactNode }> = ({
         if (!res.ok) throw new Error("Failed to load config");
         return res.json();
       })
-      .then(setConfig)
+      .then((data) =>
+        setConfig({
+          ...data,
+          bitcoinNetworkName: data.bitcoinNetworkName?.trim() || "Signet",
+        }),
+      )
       .catch((err) => {
         console.error("Config load error:", err);
         setError("Failed to load configuration");
